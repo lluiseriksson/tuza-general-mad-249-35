@@ -1,0 +1,23 @@
+{
+  "d8_n5_3": {
+    "1v_witnesses_verified": 71,
+    "star_reducible": 1425,
+    "survivors": 0,
+    "total_configs": 1496
+  },
+  "d9_heavy_caps": {
+    "3heavy_1deg6": {
+      "survivors": 0,
+      "unique_configs_verified": 349
+    },
+    "3heavy_1light": {
+      "survivors": 0,
+      "unique_configs_verified": 783
+    },
+    "4heavy": {
+      "survivors": 0,
+      "unique_configs_verified": 216
+    }
+  },
+  "passed": true
+}

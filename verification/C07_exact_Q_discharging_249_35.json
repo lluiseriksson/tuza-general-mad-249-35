@@ -1,0 +1,21 @@
+{
+  "d8_cases_checked": 34,
+  "d8_min_charge": "501/70",
+  "d9_cases_checked": 115,
+  "d9_min_charge": "249/35",
+  "passed": true,
+  "threshold": "249/35",
+  "tight_families_hitting_249_35": [
+    "d=5 (K5-e: 3 heavy + 1 light)",
+    "d=6 (6 neighbors in V>=8)",
+    "d=7 (c7=4 neighbors in V>=8)",
+    "d=9 (nh=2, nl=2, n6=0, n7=2)",
+    "d=9 (nh=3, nl=0, n6=0, n7=3)"
+  ],
+  "weights": {
+    "alpha": "11/35",
+    "beta": "3/5",
+    "gamma6": "13/70",
+    "gamma7": "1/35"
+  }
+}

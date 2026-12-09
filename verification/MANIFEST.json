@@ -1,0 +1,17 @@
+{
+  "certificates": {
+    "C01_ast_zero_float.json": "0d389fc513879481aafb13f5323079c038106ba3fa5457029380c923414c5cad",
+    "C02_1v_classification_d_le_7.json": "7ca1ca9b5ea5d49f0ae5949c6650b8f229ca081a36d9f4a9e34cf77ce07ca7fd",
+    "C03_pairs_and_triple_757.json": "d6905293fad0041937b41448dbd82508dbcb622e1880e126d4caa6274797a6f8",
+    "C04_77_k456_and_c7_eq_4.json": "23738116a980e7243e10b2c40a29cbd65f66f1aca33930aab7838b3e1747261a",
+    "C05_pair_58_codeg4_exhaustive.json": "62641f05477caf2c9e8cc3a80b8b348467b77faf8072ba047a871b8173cd87a5",
+    "C06_d8_and_d9_caps_exhaustive.json": "7919e49f73a91722a4ad9b86995fc3d73c629135bedcd1311e8bc491874382ac",
+    "C07_exact_Q_discharging_249_35.json": "37ba2a472af3d68e91d834e0a9f435fbb59954ec118ddb757311efddc6527e0c",
+    "C08_witness_inventory_and_adversarial_rejection.json": "75e31d472f48e36c6dc47d77cf90ddca52299f8659d3545445d3d89de694f80a"
+  },
+  "data_files": {
+    "atlas_d4_to_d7.json": "efc3289de0120e013e1f9cc75ae7194a16142bda962b741d832b26e15c82551d",
+    "core_witnesses.json": "29d45c9fd0e0e7efae6758d95f9d0e7eb56d876838937c00f48c9256bc1f0bdc",
+    "witness_77_k456.json": "7b3d8429006dd00f10f8e9193abd60a0bcd5901fc286eb259f8379f8ba58f5f6"
+  }
+}

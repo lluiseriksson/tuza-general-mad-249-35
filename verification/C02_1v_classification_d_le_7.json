@@ -1,0 +1,43 @@
+{
+  "counts": {
+    "4": {
+      "new_1v_cluster_reducible": 0,
+      "star_reducible": 11,
+      "survivors": 0,
+      "total": 11
+    },
+    "5": {
+      "new_1v_cluster_reducible": 1,
+      "star_reducible": 31,
+      "survivors": 2,
+      "total": 34
+    },
+    "6": {
+      "new_1v_cluster_reducible": 1,
+      "star_reducible": 152,
+      "survivors": 3,
+      "total": 156
+    },
+    "7": {
+      "new_1v_cluster_reducible": 44,
+      "star_reducible": 927,
+      "survivors": 73,
+      "total": 1044
+    }
+  },
+  "d5_survivor_edges": [
+    9,
+    10
+  ],
+  "d6_survivor_edges": [
+    12,
+    14,
+    15
+  ],
+  "d7_deg_ge4_distribution": {
+    "5": 15,
+    "6": 33,
+    "7": 25
+  },
+  "passed": true
+}

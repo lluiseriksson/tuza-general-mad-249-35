@@ -1,0 +1,38 @@
+{
+  "pairs": {
+    "5_5": {
+      "survivors": 0,
+      "verified_witnesses": 3
+    },
+    "5_6": {
+      "survivors": 0,
+      "verified_witnesses": 1
+    },
+    "5_7": {
+      "survivors": 1,
+      "verified_witnesses": 144
+    },
+    "6_6": {
+      "survivors": 0,
+      "verified_witnesses": 4
+    },
+    "6_7": {
+      "survivors": 0,
+      "verified_witnesses": 166
+    }
+  },
+  "passed": true,
+  "triple_757_overlaps_verified": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "unique_5_7_survivor": {
+    "h1": "G51",
+    "h2": "G1244",
+    "k": 3,
+    "m": 29,
+    "n": 9
+  }
+}

@@ -1,0 +1,1150 @@
+Breaking the mad(G) < 7 Barrier for Tuza’s Conjecture:
+mad(G) < 249/35 for General Graphs via Arbitrary-Core
+Cluster Reducibility and Asymmetric Discharging
+Lluis Eriksson
+Independent Researcher, Östersund, Sweden
+
+December 9, 2026
+
+Abstract
+Tuza’s Conjecture (1981) asserts that every finite simple graph G satisfies τ (G) ≤ 2ν(G),
+where ν(G) is the maximum number of pairwise edge-disjoint triangles and τ (G) is the minimum
+size of an edge set meeting all triangles. In 2015, Puleo proved Tuza’s Conjecture for all general
+graphs (with no K4 -free or bounded-maximum-degree restriction) satisfying mad(G) < 7, a
+threshold that has stood for eleven years because standard discharging stalls at 7-regular graphs.
+In this paper we break the mad(G) < 7 barrier for unrestricted finite simple graphs, proving that
+every finite simple graph G with
+mad(G) <
+
+249
+4
+=7+
+≈ 7.1143
+35
+35
+
+satisfies τ (G) ≤ 2ν(G). As an immediate one-line corollary, we recover Tuza’s Conjecture for all
+graphs of maximum degree ∆(G) ≤ 7 without any bounded-∆ case split.
+Our proof combines four new structural ingredients. First, we formulate Arbitrary-Core
+Cluster Reducibility together with a Cross-Boundary Edge Independence Lemma and a one-line
+Full-Link Clearing Corollary (|E(Hv )| ≤ 2ν(G[N [v]])), which immediately eliminates the wheel
+W4 at d = 5 and collapses the exact 1-vertex N [v]-irreducible link families to only {K5 − e, K5 }
+at d = 5, {K2,2,2 , K6 − e, K6 } at d = 6, and 73 links at d = 7, every one of which contains at
+least 5 vertices of degree ≥ 4 in Hv . Second, exhaustive 2-vertex and 3-vertex cluster reductions
+prove that V5 ∪ V6 is an independent set, every d = 6 vertex has all 6 neighbors in V≥8 , every
+d = 5 vertex has at most 1 neighbor in V7 , and—using only codegrees k ∈ {4, 5, 6} (2,608
+of 2,611 configurations reduce, leaving exactly 3 explicit codegree-4 survivors)—every d = 7
+vertex has at least c7 = 4 neighbors in V≥8 . Third, splitting edges at V5 into heavy (codegree 4,
+N [v] ⊆ N [w]) and light (codegree 3), we prove exhaustively over all 215 completions that every
+heavy neighbor of V5 lies in V≥9 , every d = 8 vertex has n5 (w) ≤ 2, and—via the zero-overhead
+core C = {w} ∪ Iheavy —no d = 9 vertex can have 4 heavy V5 -neighbors or 3 heavy V5 -neighbors
+together with any additional neighbor in V5 ∪ V6 . Fourth, a four-rule asymmetric discharging
+scheme (scaled over denominator 70 to threshold 498) attains exact five-way tightness at 249/35.
+The structural framework, Halmos–Vaughan Hall expansion, global discharging contradiction,
+∆(G) ≤ 7 corollary, and all 584 cluster reduction certificates for d ≤ 7 (46), (5, 5)–(6, 7)–(5, 7)–
+(7, 5, 7) (322), (5, 8) codegree-4 (145), and d = 8 (71) are formally verified inside Lean 4.36.0’s
+kernel (-DwarningAsError=true, zero sorry, zero native_decide, at most [propext] on all
+584 certificates). All 4,540 cluster reduction witnesses (including all 2,608 (7, 7) k ≥ 4 pairs and
+all 1,348 d = 9 heavy-cap cores) and 1,121 star witnesses are independently verified by an ASTaudited, pure-stdlib, zero-float Python checker (C01–C08, 12/12 pytest); crucially, soundness
+of the main theorem relies strictly on positive brute-force witness verification and never on any
+solver UNSAT claim.
+
+1
+
+Introduction and Main Results
+
+For a finite simple graph G = (V, E), let T (G) denote the set of triangles of G. The triangle packing
+number ν(G) is the maximum size of a set of pairwise edge-disjoint triangles in G, and the triangle
+1
+
+transversal number τ (G) is the minimum size of an edge set F ⊆ E(G) intersecting every triangle of
+G. Obviously ν(G) ≤ τ (G) ≤ 3ν(G), and in 1981 Tuza [12, 13] proposed the celebrated bound
+τ (G) ≤ 2ν(G),
+
+(1)
+
+which is sharp on vertex-disjoint unions of K4 (ν = 1, τ = 2) and K5 (ν = 2, τ = 4).
+Despite decades of intensive study, the best general upper bound remains Haxell’s τ (G) ≤
+66
+ν(G)
+[7], improving Krivelevich’s fractional relaxation [10]. Consequently, major research efforts
+23
+have targeted sparse graph classes parameterized by the maximum average degree
+2|E(H)|
+.
+∅̸=H⊆G |V (H)|
+
+mad(G) := max
+
+Tuza [13] observed that (1) holds for planar graphs (which have mad(G) < 6), and in a landmark
+2015 paper Puleo [11] introduced a reducible-set discharging method establishing Tuza’s Conjecture
+for all finite simple graphs with mad(G) < 7. While stronger bounds have been obtained under
+additional structural hypotheses—such as K4 -free graphs with mad(G) < 67/7 [4] (building on [3, 2]),
+threshold graphs [1], random graphs [8], and very recently graphs of bounded maximum degree
+∆(G) ≤ 7 [5] and ∆(G) ≤ 10 [9]—Puleo’s mad(G) < 7 threshold for unrestricted general graphs
+(allowing arbitrarily large vertex degrees and arbitrary Kr cliques) has remained unbeaten for eleven
+years.
+The obstruction at mad(G) = 7 is structural: standard reducible sets eliminate d ≤ 4 vertices and
+control some interactions among d ∈ {5, 6} vertices, but leave 7-regular graphs untouched and face
+severe charge drain at degree-8 and degree-9 vertices adjacent to dense d = 5 cliques (K5 , K5 − e).
+Our main theorem breaks this barrier completely.
+Theorem 1.1 (Main Theorem: General-Graph mad(G) < 249/35). Every finite simple graph G
+with
+249
+4
+mad(G) <
+=7+
+≈ 7.1142857
+35
+35
+satisfies Tuza’s Conjecture τ (G) ≤ 2ν(G).
+Corollary 1.2 (Bounded Maximum Degree ∆(G) ≤ 7). Every finite simple graph G with ∆(G) ≤ 7
+satisfies τ (G) ≤ 2ν(G).
+Proof. Every nonempty subgraph H ⊆ G satisfies 2|E(H)| =
+mad(G) ≤ 7 < 249
+35 , and Theorem 1.1 applies.
+
+v∈V (H) dH (v) ≤ 7|V (H)|, hence
+
+P
+
+To prove Theorem 1.1, let G be an edge-minimal counterexample to Tuza’s Conjecture (minimal
+with respect to |E(G)|, with no isolated vertices). Since every subgraph of G inherits mad(H) ≤
+′
+′
+′
+mad(G) < 249
+35 , we have τ (G ) ≤ 2ν(G ) for every proper spanning subgraph G ⊊ G. Every edge
+of G lies in at least one triangle (otherwise deleting it preserves ν and τ ). We establish four
+exact structural theorems for any edge-minimal counterexample G (with no K4 -free or ∆-bound
+hypothesis):
+Theorem 1.3 (Exact 1-Vertex N [v]-Classification for d ≤ 7). Let G be an edge-minimal counterexample to Tuza’s Conjecture and let Hv = G[N (v)] be the link of a vertex v ∈ V (G) of degree d.
+Then:
+(i) d ≥ 5 (all 11 links at d = 4, and all links at d ≤ 3, are star-reducible);
+(ii) if d = 5, then Hv ∈ {K5 − e, K5 } (the wheel W4 is eliminated by Full-Link Clearing);
+(iii) if d = 6, then Hv ∈ {K2,2,2 , K6 − e, K6 } (K6 − 2e is eliminated by an explicit 1-vertex reduction
+with |P | = 5, |F | = 10);
+(iv) if d = 7, then Hv belongs to a family L7 of exactly 73 non-isomorphic links (out of 1,044 atlas
+graphs; 927 star-reduce and 44 more N [v]-reduce), and every link H ∈ L7 has at least 5 vertices
+of degree ≥ 4 in H (distribution: 15 with five, 33 with six, and 25 with all seven).
+2
+
+Theorem 1.4 (Low-Degree Adjacency Collapse and the c7 = 4 Floor). Let G be an edge-minimal
+counterexample to Tuza’s Conjecture, and let Vk = {v ∈ V (G) : dG (v) = k} and V≥k = {v ∈ V (G) :
+dG (v) ≥ k}. Then:
+(i) V5 ∪ V6 is an independent set: all (5, 5) (3/3 canonical gluings), (5, 6) (1/1), and (6, 6) (4/4)
+adjacent pairs are 2-vertex cluster-reducible;
+(ii) no edge joins V6 to V7 (166/166 (6, 7) gluings reduce), so every v ∈ V6 has all 6 neighbors in
+V≥8 ;
+(iii) among all 145 canonical (5, 7) gluings, 144 reduce and the unique survivor is (K5 − e) ▷◁K3
+(K7 − K1,3 ) at codegree 3; moreover, all 4 overlap configurations of a (7, 5, 7) triple {u1 , v, u2 }
+with Hv = K5 − e and Hu1 ∼
+= Hu2 ∼
+= K7 − K1,3 are 3-vertex reducible, so every v ∈ V5 has at
+most 1 neighbor in V7 (and 0 if Hv = K5 );
+(iv) among all 2,611 canonical (7, 7) gluings of codegree k ∈ {4, 5, 6} (33 at k = 6, 707 at k = 5,
+1,871 at k = 4), exactly 2,608 are 2-vertex reducible (0 survivors at k ∈ {5, 6}) and exactly 3
+survive at k = 4:
+K3,2,2 ▷◁C4 K3,2,2 ,
+
+(K7 − K3 ) ▷◁K4 (K7 − K3 ),
+
+(K7 − K3 ) ▷◁K4 (K7 − P3 ).
+
+Consequently, every v ∈ V7 has at least c7 = 4 neighbors in V≥8 (distribution over L7 : 2 links
+with 4, 15 with 5, 34 with 6, and 22 with 7).
+For an edge vw ∈ E(G) with v ∈ V5 , call vw heavy if |N (v)∩N (w)| = 4 (equivalently N [v] ⊆ N [w],
+which holds for all 5 edges incident to a K5 -link vertex and for the 3 edges incident to degree-4
+vertices of K5 − e) and light if |N (v) ∩ N (w)| = 3 (the 2 remaining edges at Hv = K5 − e). For
+any vertex w ∈ V (G), write nh5 (w), nl5 (w), n6 (w), and n7 (w) for the numbers of heavy V5 -neighbors,
+light V5 -neighbors, V6 -neighbors, and V7 -neighbors of w, respectively, and let n5 (w) = nh5 (w) + nl5 (w)
+and n56 (w) = n5 (w) + n6 (w).
+Theorem 1.5 (Heavy Neighbor Floor ≥ 9 and Degree-8/9 Caps). In any edge-minimal counterexample G to Tuza’s Conjecture:
+(i) (Heavy Floor ≥ 9) No heavy edge joins V5 to V8 : across all 215 = 32,768 completions of N [w]
+for d(w) = 8 with N [v] ⊆ N [w] (562 canonical orbits for Hv = K5 and 2,022 for Hv = K5 − e),
+every non-star-reducible link (43 for K5 , 102 for K5 − e) is 2-vertex reducible on {v, w}. Thus
+every heavy neighbor of V5 lies in V≥9 (and every K5 -type V5 -vertex has all 5 neighbors in
+V≥9 );
+(ii) (Degree-8 Cap) Every w ∈ V8 satisfies nh5 (w) = 0 and nl5 (w) ≤ 2 (all 1,496 configurations with
+n5 (w) = 3 reduce at 1 vertex: 1,425 star-reduce and all 71 remaining N [w]-reduce);
+(iii) (Degree-9 Heavy Caps) Every w ∈ V9 satisfies nh5 (w) ≤ 3, and if nh5 (w) = 3 then nl5 (w) =
+n6 (w) = 0 (via core C = {w} ∪ Iheavy , all 216 configurations with nh5 = 4, all 783 with
+(nh5 , nl5 ) = (3, 1), and all 349 with (nh5 , n6 ) = (3, 1) reduce with 0 survivors).
+Combining Theorems 1.3–1.5 with Strict Hall Expansion (n56 (w) ≤ ⌊(d(w) − 1)/2⌋), the Forced
+V≥8 -Neighbor Lemma (Lemma 6.1), and our four-rule asymmetric discharging scheme (Theorem 6.2)
+yields Theorem 1.1 cleanly and achieves exact five-way LP optimality at 249
+35 .
+
+2
+
+Arbitrary-Core Cluster Reducibility and Full-Link Clearing
+
+Our entire reduction toolkit flows from a single general criterion valid for arbitrary finite simple
+graphs (no K4 -free assumption).
+Theorem 2.1 (Arbitrary-Core Cluster Reducibility). Let G = (V, E) be a finite simple graph,
+let C ⊆ V (G) be any subset of vertices (the core), and let B = NG (C) \ C be its boundary, so
+NG [C] = C ⊔ B. Suppose there exist a nonempty set P ⊆ T (G[NG [C]]) of pairwise edge-disjoint
+triangles and an edge set F ⊆ E(G[NG [C]]) satisfying:
+(1) |F | ≤ 2|P |;
+(2) every boundary edge e ∈ E(P ) (both endpoints in B) belongs to F ;
+3
+
+(3) every triangle T ′ ∈ T (G[NG [C]]) that shares an edge with some T ∈ P contains at least one
+edge of F .
+Then G′ = G − F satisfies |E(G′ )| < |E(G)|, ν(G) ≥ ν(G′ ) + |P |, and τ (G) ≤ τ (G′ ) + |F |. In
+particular, if τ (G′ ) ≤ 2ν(G′ ), then τ (G) ≤ 2ν(G), so G is not an edge-minimal counterexample to
+Tuza’s Conjecture.
+Proof. Since P is nonempty, pick T0 ∈ P ; applying (3) to T ′ = T0 shows E(T0 ) ∩ F ̸= ∅, so |F | ≥ 1
+and |E(G′ )| = |E(G)| − |F | < |E(G)|. Adding F to a minimum triangle transversal of G′ yields a
+triangle transversal of G, giving τ (G) ≤ τ (G′ ) + |F |.
+Now let P ′ be a maximum edge-disjoint triangle packing in G′ = G − F . We claim that P ′ ∪ P
+is pairwise edge-disjoint in G. Suppose for contradiction that some T ′ ∈ P ′ shares an edge e = xy
+with some T ∈ P . Since T ′ ⊆ G − F , we have E(T ′ ) ∩ F = ∅. If T ′ ⊆ G[NG [C]], then (3) forces
+E(T ′ ) ∩ F =
+̸ ∅, a contradiction. Otherwise T ′ contains a vertex z ∈
+/ NG [C]. Since NG [C] contains all
+neighbors of every vertex in C, neither x nor y can belong to C (as both are adjacent to z). Thus
+both endpoints of e lie in B, so e ∈ E(P ) is a boundary edge, whence e ∈ F by (2), contradicting
+E(T ′ ) ∩ F = ∅. Hence P ′ ∪ P is an edge-disjoint packing of size ν(G′ ) + |P |, giving ν(G) ≥ ν(G′ ) + |P |.
+Finally, if τ (G′ ) ≤ 2ν(G′ ), then τ (G) ≤ τ (G′ ) + |F | ≤ 2ν(G′ ) + 2|P | ≤ 2ν(G).
+A crucial property makes Theorem 2.1 completely immune to unknown edges outside the induced
+links of the core vertices.
+Lemma 2.2 (Cross-Boundary Edge Independence). Let C ⊆ V (G) and let H0 ⊆ G[NG [C]] be the
+S
+spanning subgraph whose edge set is c∈C E(G[NG [c]]) (containing all edges incident to C and all
+induced link edges within each NG (c), but omitting any unknown edges between vertices x, y ∈ B
+that share no common neighbor in C). If (P, F ) satisfies conditions (1)–(3) of Theorem 2.1 inside
+H0 , then (P, F ) also satisfies (1)–(3) inside G[NG [C]] regardless of which additional edges exist in
+E(G[NG [C]]) \ E(H0 ).
+Proof. Conditions (1) and (2) depend only on P , F , and C. For (3), let T ′ ∈ T (G[NG [C]]) \ T (H0 )
+share an edge e ∈ E(P ) with some T ∈ P . Suppose e has an endpoint c ∈ C; then the third vertex
+w of T ′ is adjacent to c, so all three vertices of T ′ lie in NG [c]. Because H0 contains the full induced
+subgraph G[NG [c]], we get T ′ ∈ T (H0 ), a contradiction. Hence e has both endpoints in B, so e ∈ F
+by (2), and T ′ is hit by F .
+Setting C = {v} and F = E(Hv ) in Theorem 2.1 yields an unexpectedly powerful one-line
+criterion.
+Corollary 2.3 (Full-Link Clearing Lemma). If a vertex v ∈ V (G) with link Hv = G[N (v)]
+satisfies |E(Hv )| ≤ 2ν(G[N [v]]), then v is 1-vertex cluster-reducible, so G is not an edge-minimal
+counterexample to Tuza’s Conjecture.
+Proof. Take a maximum edge-disjoint triangle packing P in G[N [v]] (|P | = ν(G[N [v]]) ≥ 1 as long
+as Hv has an edge) and set F := E(Hv ). Then |F | = |E(Hv )| ≤ 2|P |. Every boundary edge of P
+lies in E(Hv ) = F , verifying (2). Moreover, in G[N [v]] − F , the neighborhood N (v) is edgeless, so
+no triangle of G[N [v]] − F remains at all, verifying (3).
+Lemma 2.4 (Strict Hall Independent-Set Cap). Let G be an edge-minimal counterexample to Tuza’s
+Conjecture, let v ∈ V (G) have degree d, and let Hv = G[N (v)]. Then every nonempty independent
+set I ⊆ V (Hv ) satisfies |NHv (I)| > |I|, and consequently 2|I| + 1 ≤ d, i.e., |I| ≤ ⌊(d − 1)/2⌋.
+Proof. Suppose for contradiction that some nonempty independent set I ⊆ V (Hv ) satisfies |NHv (I)| ≤
+|I|, and choose I of minimum cardinality among all such sets. Since G is edge-minimal, every edge
+vy (y ∈ I) lies in a triangle, so NHv (I) ̸= ∅. We verify Hall’s condition from NHv (I) into I: for
+any nonempty subset S ⊆ NHv (I), let I ′ = {y ∈ I : NHv (y) ∩ S = ∅}. If |I \ I ′ | < |S|, then I ′ ̸= ∅
+(otherwise |I| < |S| ≤ |NHv (I)|, contradiction) and I ′ ⊊ I (since S ⊆ NHv (I) has at least one
+neighbor in I), yet NHv (I ′ ) ⊆ NHv (I) \ S implies
+|NHv (I ′ )| ≤ |NHv (I)| − |S| < |I| − |I \ I ′ | = |I ′ |,
+4
+
+contradicting the minimality of I. By Hall’s Marriage Theorem [6], there exists a matching M
+between NHv (I) and I saturating all of NHv (I) (|M | = |NHv (I)| ≥ 1). Apply Theorem 2.1 with
+core C = {v}, packing P = {vxy : xy ∈ M }, and cut F = M ∪ {vx : x ∈ NHv (I)}. Then
+|F | = 2|M | = 2|P |, and every boundary edge of P lies in M ⊆ F . For any triangle T ′ ∈ T (G[N [v]])
+sharing an edge e with P : if e ∈ M then e ∈ F ; if e = vx (x ∈ NHv (I)) then e ∈ F ; and if
+e = vy (y ∈ I), then T ′ = vyz with z ∈ NHv (y) ⊆ NHv (I) (as I is independent), so vz ∈ F . Thus
+G reduces, a contradiction. Hence |NHv (I)| ≥ |I| + 1, and disjointness of I and NHv (I) yields
+2|I| + 1 ≤ |I| + |NHv (I)| ≤ d.
+We also use Matching-Subtracted Star Reducibility [4] as a fast prefilter inside 1-vertex censuses:
+this is the special case of Theorem 2.1 with C = {v}, P = {vxy : xy ∈ M } for a nonempty matching
+M in Hv , and F = M ∪ {vc : c ∈ C0 } where C0 is a vertex cover of Hv − M with |C0 | ≤ |M |. Both
+Lemma 2.4 (with a standalone Halmos–Vaughan proof of Hall’s theorem) and Matching-Subtracted
+Star Reducibility are formalized Init-only in TuzaGeneral/HallExpansion.lean.
+Remark 2.5 (Positive-Witness Sufficiency Principle). Although we used SAT (CaDiCaL195 with Sinz
+sequential cardinality counters) and MILP (HiGHS) during discovery to search for witnesses (P, F ),
+the soundness of Theorem 1.1 never relies on any solver UNSAT claim. If a solver hypothetically
+failed to find a reduction on some configuration, that configuration would simply remain in the
+survivor set and be carried forward into subsequent pair/cluster checks. Soundness requires only:
+(a) complete enumeration of each finite candidate family, and (b) independent brute-force verification
+of every positive witness (P, F ) or (M, C0 ) against conditions (1)–(3) of Theorem 2.1. All 4,540
+cluster witnesses and 1,121 star witnesses are verified in this way by our pure-stdlib zero-float engine
+verify_zero_float.py in under 4 seconds.
+
+3
+
+Exact 1-Vertex Link Classification for d ≤ 7
+
+Proof of Theorem 1.3. For d ≤ 3, any link Hv with no isolated vertices has Hv ∈ {K2 , P3 , K3 };
+taking any single edge M = {xy} and a vertex cover C0 of Hv − M gives |C0 | ≤ 1 = |M |, so all
+d ≤ 3 links star-reduce. For d = 4, an exhaustive check of all 11 non-isomorphic graphs on 4 vertices
+verifies that all 11 star-reduce (for instance, on K4 , taking a perfect matching M = {01, 23} leaves
+C4 , which has a vertex cover C0 = {0, 2} of size 2 = |M |). Hence δ(G) ≥ 5.
+At d = 5 (34 non-isomorphic graphs), 31 graphs star-reduce, leaving exactly three star-irreducible
+links: the 4-wheel W4 (8 edges, atlas G50), K5 − e (9 edges, G51), and K5 (10 edges, G52). For
+Hv = W4 with hub h and rim 1-2-3-4-1, the closed neighborhood G[N [v]] = W4 + v contains the 4
+edge-disjoint triangles
+P = {h12, h34, v14, v23}
+(Figure 1(a)). Since |E(W4 )| = 8 = 2|P |, Corollary 2.3 immediately eliminates W4 ! Thus only
+{K5 − e, K5 } survive at d = 5.
+At d = 6 (156 non-isomorphic graphs), 152 star-reduce, leaving four star-irreducible links: K2,2,2
+(12 edges, G204), K6 − 2e (13 edges, G206), K6 − e (14 edges, G207), and K6 (15 edges, G208). For
+Hv = K6 − 2e (core vertex 0, link vertices {1, . . . , 6} with missing matching {25, 36}, matching atlas
+G206), the 5 edge-disjoint triangles and 10-edge cut
+P = {014, 026, 035, 123, 156},
+F = {04, 12, 13, 14, 15, 16, 23, 26, 35, 56}
+satisfy |F | = 10 = 2|P | and conditions (2)–(3) of Theorem 2.1: all nine boundary edges of P
+({12, 13, 14, 15, 16, 23, 26, 35, 56}) lie in F , and the nine edges of (K6 − 2e) + 0 outside F are
+{01, 02, 03, 05, 06, 24, 34, 45, 46} (remembering that 25 and 36 are absent). Since vertex 0 has no
+edge to 4 outside F (as 04 ∈ F ) and {2, 3, 5, 6} is edgeless outside F , the graph ((K6 − 2e) + 0) − F
+is bipartite with parts {0, 4} and {1, 2, 3, 5, 6} and therefore triangle-free! This exact witness is
+
+5
+
+2
+
+h
+
+4
+
+3
+
+103
+
+117
+
+10
+
+2
+
+73
+
+101
+4
+3
+
+3
+2
+
+100
+0
+
+0
+
+d=4
+
+(c) Exact c7 = 4 Floor Across All 73 Links
+40
+
+All atlas graphs
+Star-irreducible
+N[v]-irreducible
+
+0
+
+Number of d = 7 links (out of 73)
+
+1
+
+(b) 1-Vertex Link Collapse (d ≤ 7)
+
+Non-isomorphic links (symlog)
+
+(a) Full-Link Clearing of W4 (d = 5)
+
+34
+
+35
+30
+25
+
+22
+
+20
+
+Only K3, 2, 2 \& K7 − K3
+
+15
+
+15
+10
+5
+
+2
+
+0
+d=5
+
+d=6
+
+|E(W4)| = 8 = 2ν(W4 + v): P = {h12, h34, v14, v23}
+
+d=7
+
+≥4
+
+5
+
+6
+
+7
+
+Forced V ≥ 8-neighbors of v ∈ V7 (k ≥ 4 only)
+
+Figure 1: (a) One-line Full-Link Clearing of W4 at d = 5 (|E(W4 )| = 8 = 2|P |). (b) 1-vertex link
+collapse across all 1,245 atlas graphs for d ∈ {4, 5, 6, 7}, from 1,044 to 73 at d = 7. (c) Distribution
+of forced V≥8 -neighbors across all 73 surviving d = 7 links using only codegree k ≥ 4 pair reductions
+(c7 = 4, achieved solely on K3,2,2 and K7 − K3 ).
+certified with zero axioms inside Lean 4’s kernel as cert_d6_G206. Thus only {K2,2,2 , K6 − e, K6 }
+survive at d = 6.
+At d = 7 (1,044 non-isomorphic graphs), 927 star-reduce, leaving 117 star-irreducible links.
+Applying Theorem 2.1 with C = {v} eliminates 44 further links (verified in C02), leaving the exact
+family L7 of 73 links (Figure 1(b)). Direct degree inspection of all 73 links in L7 confirms that every
+H ∈ L7 has at least 5 vertices of degree ≥ 4 in H: 15 links have five such vertices, 33 have six, and
+25 have all seven.
+
+4
+
+Low-Degree Adjacency Collapse and the c7 = 4 Floor
+
+When two vertices u, v of degrees d1 , d2 are adjacent in G with common neighborhood S = N (u)∩N (v)
+of size k = |S| (the codegree of uv), the induced subgraphs Hv [S] and Hu [S] are isomorphic to G[S],
+and the union H0 = G[N [v]] ∪ G[N [u]] has core C = {u, v} and boundary B = S ⊔ X ⊔ Y where
+X = N (v) \ N [u] and Y = N (u) \ N [v]. By Lemma 2.2, any cluster reduction (P, F ) valid in H0
+automatically holds in G[N [{u, v}]] regardless of unknown edges between X and Y .
+Lemma 4.1 (Pair Gluing Orbit Completeness). Let H1 , H2 be fixed finite graphs and k ≥ 1. Choose
+one representative u1 from each Aut(H1 )-orbit of degree-k vertices in H1 and one representative
+u2 from each Aut(H2 )-orbit of degree-k vertices in H2 , with Si = NHi (ui ). Then for any graph
+∼
+∼
+G containing an edge vw with link isomorphisms ψ1 : Hv −
+→ H1 and ψ2 : Hw −
+→ H2 such that
+|NG (v) ∩ NG (w)| = k, the union H0 = G[N [v]] ∪ G[N [w]] is isomorphic (preserving {v, w}) to a
+∼
+gluing obtained from some chosen pair (u1 , u2 ) and some graph isomorphism ϕ : H1 [S1 ] −
+→ H2 [S2 ].
+Proof. Since dH1 (ψ1 (w)) = k = dH2 (ψ2 (v)), there exist automorphisms σ1 ∈ Aut(H1 ) and σ2 ∈
+Aut(H2 ) mapping ψ1 (w) to its orbit representative u1 and ψ2 (v) to its orbit representative u2 .
+Replacing ψi by ψ̃i = σi ◦ ψi sends S = NG (v) ∩ NG (w) bijectively onto S1 and S2 respectively. Then
+∼
+ϕ := ψ̃2 |S ◦ (ψ̃1 |S )−1 is an isomorphism H1 [S1 ] −
+→ H2 [S2 ], and the map sending v 7→ 1, w 7→ 0, s ∈ S
+to ψ̃1 (s), x ∈ X to ψ̃1 (x), and y ∈ Y to ψ̃2 (y) is a core-preserving isomorphism from H0 onto the
+(u1 , u2 , ϕ)-gluing.
+Proof of Theorem 1.4. We enumerate all valid orbit-deduplicated gluings of Hv and Hu across all
+∼
+isomorphisms ϕ : Hv [S1 ] −
+→ Hu [S2 ] and verify every reduced configuration by brute force in C03 and
+C04:
+Part (i): V5 ∪ V6 is an independent set. Because Hv ∈ {K5 − e, K5 } for v ∈ V5 and Hu ∈
+{K2,2,2 , K6 − e, K6 } for u ∈ V6 , matching codegrees and induced neighborhoods G[S] yields only 3
+canonical (5, 5) gluings ((K5 − e, K5 − e) at k = 3, 4 and (K5 , K5 ) at k = 4, i.e., K6 ), 1 canonical
+6
+
+(5, 6) gluing ((K5 , K6 − e) at k = 4), and 4 canonical (6, 6) gluings ((K2,2,2 , K2,2,2 ) at k = 4,
+(K6 − e, K6 − e) at k = 4, 5, and (K6 , K6 ) at k = 5, i.e., K7 ). All 8 configurations are 2-vertex
+reducible; their complete explicit witnesses (P, F ) are printed in Table 3 (Appendix A) and verified
+with zero axioms inside Lean 4’s kernel in TuzaGeneral/SmallCerts.lean. For example, in K6
+(two adjacent degree-5 vertices 0, 1 with S = {2, 3, 4, 5}), taking P = {014, 025, 135} (|P | = 3) and
+F = {01, 04, 14, 23, 25, 35} (|F | = 6, the complement of K3,3 with parts {0, 1, 4} and {2, 3, 5}) leaves
+G[N [{0, 1}]] − F bipartite and covers all boundary edges of P .
+Part (ii): No (6, 7) edges. Matching the 3 surviving d = 6 links against all 73 links in L7 produces
+166 canonical gluings (all at codegrees k ∈ {4, 5}). All 166 are 2-vertex cluster-reducible with 0
+survivors (C03). Since (5, 6) and (6, 6) are already forbidden, every v ∈ V6 has all 6 neighbors in V≥8 .
+Part (iii): Unique (5, 7) survivor and (7, 5, 7) triple elimination. Matching {K5 − e, K5 } against
+L7 yields 145 canonical gluings (k ∈ {3, 4}). Exactly 144 reduce (C03), leaving a single survivor at
+k = 3: Hv = K5 − e glued via one of its two degree-3 vertices to the unique degree-3 vertex of G1244
+= K7 − K1,3 (complement K1,3 ∪ 3K1 , degree sequence (3, 5, 5, 5, 6, 6, 6)). In particular, Hv = K5
+has 0 neighbors in V7 .
+Now suppose v ∈ V5 (Hv = K5 − e) had two neighbors u1 , u2 ∈ V7 . Then u1 , u2 must be
+the two non-adjacent degree-3 vertices of Hv , sharing S = N (v) \ {u1 , u2 } (G[S] = K3 ), and
+Hu1 ∼
+= Hu2 ∼
+= K7 − K1,3 . Thus N (u1 ) = {v} ⊔ S ⊔ A and N (u2 ) = {v} ⊔ S ⊔ B where |A| = |B| = 3,
+both A and B induce K3 , and every vertex of S is complete to A ∪ B. Up to isomorphism, the union
+H0 = G[N [v]] ∪ G[N [u1 ]] ∪ G[N [u2 ]] is completely determined by the overlap |A ∩ B| ∈ {0, 1, 2, 3}
+(giving n = 12, 11, 10, 9 vertices respectively). By Lemma 2.2 with core C = {v, u1 , u2 }, unknown
+edges between A \ B and B \ A cannot invalidate a core-C reduction. All 4 overlaps are 3-vertex
+cluster-reducible (|P | = 8, 7, 6, 6 and |F | = 16, 14, 12, 12; explicit witnesses in Table 3, kernel-certified
+in SmallCerts.lean, and audited in C03). Hence every v ∈ V5 has at most 1 neighbor in V7 .
+Part (iv): Codegree k ≥ 4 census on (7, 7) and exact c7 = 4 floor. Crucially, because every link
+in L7 already has at least 5 vertices of degree ≥ 4 (Theorem 1.3(iv)), we restrict our (7, 7) census
+exclusively to codegrees k ∈ {4, 5, 6}! This yields exactly 2,611 canonical gluings (33 at k = 6, 707 at
+k = 5, and 1,871 at k = 4). Every single one of the 740 gluings at k ∈ {5, 6} reduces (0 survivors),
+and 1,868 of the 1,871 gluings at k = 4 reduce (C04). The only three survivors are:
+• K3,2,2 ▷◁C4 K3,2,2 (G1233–G1233, n = 10, m = 33, glued at a vertex of degree 4 in the 3-part of
+K3,2,2 );
+• (K7 − K3 ) ▷◁K4 (K7 − K3 ) (G1245–G1245, n = 10, m = 35, glued at a vertex of degree 4 in the
+deleted K3 );
+• (K7 − K3 ) ▷◁K4 (K7 − P3 ) (G1245–G1249, n = 10, m = 36, glued at degree-4 vertices).
+For any v ∈ V7 and any x ∈ N (v) with dHv (x) ≥ 4, Parts (ii)–(iii) rule out dG (x) ∈ {5, 6} (since
+(5, 7) survives only at k = 3 and (6, 7) never survives). Hence x must lie in V≥8 unless (Hv , x) lies
+in one of the three surviving vertex orbits above: the 3-element orbit in K3,2,2 (leaving 7 − 3 = 4
+forced V≥8 -neighbors), the 3-element orbit in K7 − K3 (leaving 7 − 3 = 4), or the 1-element orbit
+in K7 − P3 (leaving 7 − 1 = 6). All other 70 links in L7 retain all ≥ 5 of their degree-≥ 4 vertices
+as forced V≥8 -neighbors. Across all 73 links, the exact distribution of forced V≥8 -neighbors is
+{4 : 2, 5 : 15, 6 : 34, 7 : 22} (Figure 1(c)), establishing c7 = 4.
+
+5
+
+Heavy/Light Dichotomy at d = 5 and Degree-8/9 Caps
+
+To break past mad(G) = 7, we must control the charge drain from V5 onto V8 and V9 . The key
+insight is the structural asymmetry between heavy and light edges incident to V5 (Figure 2(a)):
+whenever vw is a heavy edge (v ∈ V5 , |N (v) ∩ N (w)| = 4), the entire closed neighborhood N [v] is
+contained in N [w]. Adding v to the core C therefore adds zero external vertices to N [w]!
+Proof of Theorem 1.5. Part (i): Heavy floor ≥ 9 via (5, 8) codegree-4 elimination. Suppose v ∈ V5
+and w ∈ V8 are joined by a heavy edge vw. Then N [v] ⊆ N [w], so N [{v, w}] = N [w] = {v, w}⊔S ⊔Y
+with |S| = 4, |Y | = 3, and G[S] ∈ {K4 , K4 − e} according as Hv = K5 or Hv = K5 − e. The
+induced subgraph G[N [w]] is completely determined by the 15 potential edges in (S × Y ) ∪ Y2 (all
+7
+
+(a) Heavy/Light Dichotomy on Hv = K5 − e
+3 heavy neighbors (c = 4): all in V ≥ 9, send β = 35
+
+h2
+
+(b) Exhaustive Zero-Float Witness Census (4,540 Total)
+46 reduced (78 surv)
+
+1v d ≤ 7 (non-star)
+
+8 reduced (0 surv)
+
+Pairs (5, 5), (5, 6), (6, 6)
+
+h1
+
+h3
+
+v
+
+Pairs (6, 7)
+
+166 reduced (0 surv)
+
+Pairs (5, 7) + (7, 5, 7)
+
+148 reduced (1 surv)
+
+(5, 8) codeg 4 (215)
+
+145 reduced (0 surv)
+71 reduced (0 surv)
+
+d = 8 (n5 = 3)
+ℓ1
+
+ℓ2
+
+1348 reduced (0 surv)
+
+d = 9 heavy caps
+
+missing edge
+
+2 light neighbors (c = 3): ≤ 1 in V7, ≥ 1 in V ≥ 8 sends α = 11
+35
+
+2608 reduced (3 surv)
+
+(7, 7) codeg k ≥ 4
+0
+
+101
+
+102
+
+103
+
+104
+
+Independently verified cluster reduction witnesses (symlog)
+
+Figure 2: (a) Heavy vs. light edge dichotomy on Hv = K5 − e: the three heavy neighbors (c = 4) lie
+in V≥9 and send β = 3/5, while at least one light neighbor (c = 3) lies in V≥8 and sends α = 11/35.
+(b) Complete zero-float positive-witness inventory (4,540 cluster witnesses across all 8 finite reduction
+families).
+215 = 32,768 completions). Quotienting by Aut(G[S]) × S3 (Y ) collapses the 32,768 completions into
+exactly 562 canonical orbits for Hv = K5 and 2,022 canonical orbits for Hv = K5 − e. In certificate
+C05, we verify exhaustively that 519 of the 562 K5 -orbits and 1,920 of the 2,022 (K5 − e)-orbits
+already have star-reducible link Hw , while every single one of the remaining 43 (K5 ) and 102 (K5 − e)
+orbits is 2-vertex cluster-reducible with core C = {v, w}. Hence nh5 (w) = 0 for every w ∈ V8 .
+Combining this with Theorem 1.4(i),(iii) proves that every heavy neighbor of a V5 -vertex lies in V≥9 .
+Part (ii): Degree-8 cap n5 (w) ≤ 2. Let w ∈ V8 and suppose for contradiction that n5 (w) ≥ 3.
+By Lemma 2.4 and Theorem 1.4(i), N (w) ∩ V5 is an independent set of size at most ⌊7/2⌋ = 3, so
+n5 (w) = 3. Writing I = N (w) ∩ V5 (|I| = 3) and R = N (w) \ I (|R| = 5), the induced subgraph
+G[R] is one of the 34 graphs on 5 vertices, and each u ∈ I has neighborhood NHw (u) ⊆ R inducing
+either K3 (light) or K4 − e or K4 (heavy). Enumerating all 3-element multisets of valid subsets
+across all 34 graphs on R yields exactly 1,496 link configurations Hw . In C06, we verify exhaustively
+that 1,425 star-reduce and all 71 remaining links N [w]-reduce with core C = {w} (0 survivors).
+Thus n5 (w) ≤ 2.
+Part (iii): Degree-9 heavy caps via zero-overhead cores. Let w ∈ V9 and let Ih , Il , I6 ⊆ N (w)
+denote its heavy V5 -, light V5 -, and V6 -neighbors. By Theorem 1.4(i) and Lemma 2.4, I = Ih ⊔ Il ⊔ I6
+is an independent set of size at most ⌊8/2⌋ = 4. Suppose either |Ih | = 4, or |Ih | = 3 and |Il | + |I6 | = 1.
+In all three cases |I| = 4 and R = N (w) \ I has size |R| = 5, so G[R] is again one of the 34 graphs on
+5 vertices! Each u ∈ Ih connects to a 4-subset of R with ≥ 5 edges (K4 − e or K4 ); a vertex u ∈ Il
+connects to a K3 in R; and a vertex u ∈ I6 (link in {K2,2,2 , K6 − e, K6 }) connects to an induced C4
+or K4 of size 4, or a K5 − e or K5 of size 5 (all of R).
+Crucially, every u ∈ Ih satisfies N [u] ⊆ N [w] (and likewise any u ∈ I6 with |NHw (u)| = 5 satisfies
+N [u] ⊆ N [w]). Setting the core to
+C = {w} ∪ Ih ∪ {u ∈ I6 : |NHw (u)| = 5}
+gives N [C] = N [w] (10 vertices total, with G[N [w]] completely determined!). Exhaustively enumerating all distinct graphs across the 34 choices of G[R] produces 216 unique configurations for
+(nh5 , nl5 , n6 ) = (4, 0, 0), 783 for (3, 1, 0), and 349 for (3, 0, 1). In C06, every single one of these 1,348 configurations is verified by brute force to be core-C cluster-reducible with 0 survivors (Figure 2(b)).
+
+6
+
+Asymmetric Discharging and Exact Optimality at 249/35
+
+Before discharging, we establish a simple one-line bound on n7 (w) whenever w has a neighbor in
+V5 ∪ V6 .
+8
+
+Lemma 6.1 (Forced V≥8 -Neighbor Lemma). Let w ∈ V (G) have degree d ≥ 8 in an edge-minimal
+counterexample G. Then:
+(i) if n6 (w) ≥ 1, then n56 (w) + n7 (w) + 4 ≤ d;
+(ii) if n5 (w) ≥ 1, then n56 (w) + n7 (w) + 3 ≤ d.
+Proof. Write N (w) = (N (w) ∩ (V5 ∪ V6 )) ⊔ (N (w) ∩ V7 ) ⊔ (N (w) ∩ V≥8 ), so it suffices to exhibit 4
+(resp. 3) neighbors of w forced into V≥8 .
+(i) Pick u ∈ N (w)∩V6 . By Theorem 1.3(iii), δ(Hu ) ≥ 4, so |N (u)∩N (w)| ≥ 4. By Theorem 1.4(i)–
+(ii), u has no neighbor in V5 ∪ V6 ∪ V7 , so all ≥ 4 vertices of N (u) ∩ N (w) lie in V≥8 .
+(ii) Pick u ∈ N (w) ∩ V5 . If uw is heavy, then |N (u) ∩ N (w)| = 4; none of these 4 vertices lie in
+V5 ∪ V6 (Theorem 1.4(i)), and at most 1 lies in V7 (Theorem 1.4(iii)), so at least 4 − 1 = 3 lie
+in V≥8 . If uw is light, then Hu = K5 − e and the 3 vertices of N (u) ∩ N (w) are precisely the 3
+heavy neighbors of u, all of which lie in V≥9 ⊆ V≥8 by Theorem 1.5(i).
+Theorem 6.2 (Asymmetric Discharging at mad(G) < 249/35). Every edge-minimal counterexP
+ample G to Tuza’s Conjecture has average degree at least 249
+v∈V (G) dG (v) ≥ 249|V (G)|.
+35 , i.e., 35
+Consequently, Theorem 1.1 holds.
+Proof. Assign to each vertex v ∈ V (G) an initial charge c0 (v) = dG (v), and redistribute charge
+according to four rules with exact rational weights (scaled by 70 to integers in parentheses, where
+the target threshold is 70 · 249
+35 = 498):
+42
+to each heavy neighbor v ∈ V5 .
+(R1) Every w ∈ V≥9 sends β = 53 = 70
+22
+(R2) Every w ∈ V≥8 sends α = 11
+=
+35
+70 to each light neighbor v ∈ V5 .
+13
+(R3) Every w ∈ V≥8 sends γ6 = 70
+to each neighbor v ∈ V6 .
+1
+2
+(R4) Every w ∈ V≥8 sends γ7 = 35
+= 70
+to each neighbor v ∈ V7 .
+We verify that the scaled final charge 70 c∗ (v) is at least 498 for every vertex v ∈ V (G) (mechanized
+choice-free in TuzaGeneral/Discharging.lean and audited in C07):
+• d = 5 (70 c0 = 350). If Hv = K5 , all 5 neighbors lie in V≥9 (Theorem 1.5(i)), so 70 c∗ (v) =
+350 + 5 · 42 = 560 ≥ 498. If Hv = K5 − e, all 3 heavy neighbors lie in V≥9 and at least 1 of its
+2 light neighbors lies in V≥8 (Theorem 1.4(iii)), so 70 c∗ (v) ≥ 350 + 3 · 42 + 1 · 22 = 498 (exact
+tightness).
+• d = 6 (70 c0 = 420). All 6 neighbors lie in V≥8 (Theorem 1.4(i)–(ii)), so 70 c∗ (v) = 420+6·13 =
+498 (exact tightness).
+• d = 7 (70 c0 = 490). At least c7 = 4 neighbors lie in V≥8 (Theorem 1.4(iv)), so 70 c∗ (v) ≥
+490 + 4 · 2 = 498 (exact tightness).
+• d = 8 (70 c0 = 560). By Theorem 1.5(i)–(ii) and Lemma 2.4, nh5 = 0, nl5 ≤ 2, and nl5 + n6 ≤ 3.
+Applying Lemma 6.1:
+– if n6 ≥ 1, then nl5 + n6 + n7 ≤ 4; the worst case (nl5 , n6 , n7 ) = (2, 1, 1) gives 560 − 2(22) −
+13 − 2 = 501 ≥ 498;
+– if n6 = 0 and nl5 ≥ 1, then nl5 + n7 ≤ 5; the worst case (2, 0, 3) gives 560 − 2(22) − 3(2) =
+510 ≥ 498;
+– if n6 = nl5 = 0, then n7 ≤ 8, giving 560 − 8(2) = 544 ≥ 498.
+• d = 9 (70 c0 = 630). By Lemma 2.4 and Theorem 1.5(iii), n56 ≤ 4, nh5 ≤ 3, and nh5 = 3 =⇒
+nl5 = n6 = 0. Applying Lemma 6.1:
+– if nh5 = 3, then nl5 = n6 = 0 and n7 ≤ 9 − 3 − 3 = 3, giving 630 − 3(42) − 3(2) = 498
+(exact tightness);
+– if nh5 ≤ 2 and n6 ≥ 1, then n56 + n7 ≤ 5; the worst case (nh5 , nl5 , n6 , n7 ) = (2, 1, 1, 1) gives
+630 − 2(42) − 22 − 13 − 2 = 509 ≥ 498;
+– if nh5 ≤ 2, n6 = 0, and n5 ≥ 1, then n5 + n7 ≤ 6; the worst case (2, 2, 0, 2) gives
+630 − 2(42) − 2(22) − 2(2) = 498 (exact tightness);
+– if n56 = 0, then n7 ≤ 9, giving 630 − 9(2) = 612 ≥ 498.
+• d ≥ 10 (70 c0 = 70d). By Lemma 2.4, 2n56 + 1 ≤ d, and n7 ≤ d − n56 . Since 42 ≥ 22 ≥ 13 > 2,
+70 c∗ (v) ≥ 70d − 42n56 − 2(d − n56 ) = 68d − 40n56
+≥ 68d − 20(d − 1) = 48d + 20 ≥ 500 > 498.
+9
+
+Table 1: Worst-case scaled final charges (70 c∗ (v) vs. threshold 498 = 70 · 249
+35 ) across every degree
+d ≥ 5. Five distinct configurations attain exact equality 498.
+Degree d
+
+Bottleneck Configuration
+
+5 (K5 )
+5 (K5 − e)
+6
+7
+8
+9 (a)
+9 (b)
+10
+≥ 11
+
+5 heavy in V≥9
+3 heavy in V≥9 , 1 light in V≥8
+6 neighbors in V≥8
+c7 = 4 neighbors in V≥8
+(nh5 , nl5 , n6 , n7 ) = (0, 2, 1, 1)
+(nh5 , nl5 , n6 , n7 ) = (3, 0, 0, 3)
+(nh5 , nl5 , n6 , n7 ) = (2, 2, 0, 2)
+(nh5 , nl5 , n6 , n7 ) = (4, 0, 0, 6)
+n56 = ⌊(d − 1)/2⌋, n7 = d − n56
+
+Active Constraints
+
+70 c∗ (v)
+
+Margin
+
+Thm 1.5(i)
+Thm 1.4(iii), 1.5(i)
+Thm 1.4(i)–(ii)
+Thm 1.4(iv)
+Thm 1.5(i)–(ii), Lem 6.1(i)
+Thm 1.5(iii), Lem 6.1(ii)
+Lem 2.4, Lem 6.1(ii)
+Lem 2.4 (n56 ≤ 4)
+Lem 2.4 (48d + 20)
+
+560
+498
+498
+498
+501
+498
+498
+520
+≥ 548
+
++62
+0 (tight)
+0 (tight)
+0 (tight)
++3
+0 (tight)
+0 (tight)
++22
+≥ +50
+
+(a) Exact Discharging Floor by Degree (5 Tight Families at 498/70)
+9.5
+
+Puleo (2015) barrier: mad = 7
+
+Minimum final charge c * (v)
+
+Planar / mad < 6
+(Tuza 1990)
+
+9.20
+
+New theorem: mad = 249/35 ≈ 7.1143
+
+9.0
+
+(b) Tuza's Conjecture mad(G) Frontier
+6.0000
+
+8.80
+
+8.5
+
+8.0
+
+7.83
+
+General graphs
+(Puleo 2015)
+
+7.0000
+
+General graphs
+(This work: 249/35)
+
+7.1143
+
+7.43
+
+7.5
+249
+35
+
+249
+35
+
+249
+35
+
+7.16
+
+249
+35
+
+K4-free (companion
+ARR-2026-0A6X...)
+
+7.0
+
+5
+
+6
+
+7
+
+8
+
+9
+
+10
+
+11
+
+12
+
+13
+
+9.5714
+
+0
+
+Vertex degree d
+
+2
+
+4
+
+6
+
+8
+
+10
+
+Maximum average degree threshold mad(G)
+
+Figure 3: (a) Minimum final charge c∗ (v) by vertex degree d = 5, . . . , 13, illustrating exact five-way
+tightness at 249/35 and strict positive margin for d = 8 and all d ≥ 10. (b) Maximum average degree
+frontier for Tuza’s Conjecture on general graphs vs. K4 -free graphs.
+Summing over all v ∈ V (G) and using conservation of charge yields
+70
+
+X
+v∈V (G)
+
+dG (v) =
+
+X
+
+70 c∗ (v) ≥ 498|V (G)|,
+
+v∈V (G)
+
+249
+so 2|E(G)|/|V (G)| ≥ 249
+35 , contradicting mad(G) < 35 .
+
+Proposition 6.3 (LP Optimality Within the Four-Rule Scheme (R1)–(R4)). Within the four-rule
+discharging family (R1)–(R4) and fixed structural bounds of Theorems 1.3–1.5 and Lemma 6.1, no
+choice of weights (β, α, γ6 , γ7 ) yields a threshold 7 + ε strictly larger than 249
+35 .
+Proof. Any valid discharging in (R1)–(R4) at threshold 7 + ε must satisfy:
+(1) 3β + α ≥ 2 + ε,
+
+(2) 6γ6 ≥ 1 + ε,
+
+(4) 3β + 3γ7 ≤ 2 − ε,
+
+(5) 2β + 2α + 2γ7 ≤ 2 − ε.
+
+(3) 4γ7 ≥ ε,
+
+Forming the nonnegative combination 6 · (1) + 92 · (3) and matching it against 4 · (4) + 3 · (5) gives
+9
+9
+12 + 21
+2 ε = 6(2 + ε) + 2 ε ≤ 6(3β + α) + 2 (4γ7 )
+
+= 18β + 6α + 18γ7 = 4(3β + 3γ7 ) + 3(2β + 2α + 2γ7 ) ≤ 14 − 7ε,
+4
+3 11 1
+whence 35
+2 ε ≤ 2, i.e., ε ≤ 35 . Equality in (1), (3), (4), (5) uniquely determines (β, α, γ7 ) = ( 5 , 35 , 35 ),
+13
+13
+while (2) independently fixes γ6 ≥ 70 (with exact tightness at γ6 = 70 ).
+
+10
+
+Table 2: Two-tier verification stack: Lean 4.36.0 Init-only formalization (-DwarningAsError=true,
+0 sorry, 0 native_decide) and AST-audited pure-stdlib zero-float positive-witness verification
+(C01–C08, 12/12 pytest).
+Component
+
+Verified Scope
+
+Axioms / Trust Base
+
+TuzaGeneral/Basic.lean
+
+Constructive ν, τ , packing-transversal reduction,
+star & 2-vertex reduction
+Thm 2.1 (arbitrary core C), Cor 2.3 (Full-Link
+Clearing), Lem 6.1
+Halmos–Vaughan Hall Marriage Thm, Strict Hall
+Cap (Lem 2.4)
+Thm 6.2 (all d ≥ 5 + global sum), Cor 1.2 (∆ ≤ 7)
+
+[propext, Classical.choice,
+Quot.sound]
+[propext, Classical.choice,
+Quot.sound]
+[propext, Classical.choice,
+Quot.sound]
+[propext, Quot.sound]
+(choice-free)
+None (0 axioms, 0
+native_decide)
+At most [propext] (0
+native_decide)
+Pure Python stdlib (no solver
+imports)
+
+ClusterTheory.lean
+HallExpansion.lean
+Discharging.lean
+SmallCerts.lean
+Certs1vD7/67/57/58/D8
+verify_zero_float.py
+(C01–C08)
+
+7
+
+14 kernel by decide certs: W4 , K6 − 2e, (5, 5),
+(5, 6), (6, 6), (7, 5, 7)
+570 kernel by decide certs: 44 d = 7 1v, 166
+(6, 7), 144 (5, 7), 145 (5, 8), 71 d = 8
+AST zero-float; 1,121 star + all 4,540 cluster
+witnesses (+2,608 (7, 7), 1,348 d = 9); Q-LP
+
+Formal Verification Architecture and Open Problems
+
+To maximize transparency and reproducibility, our verification separates formal structural proofs
+from exhaustive finite witness checking cleanly (Table 2).
+Enumeration Completeness, Orbit Soundness, and Public Artifact Availability. All
+Lean 4.36.0 sources, the pure-stdlib zero-float verification engine verify_zero_float.py, the full
+witness archives (atlas_d4_to_d7.json, core_witnesses.json, witness_77_k456.json, 2.2 MB
+total), and the pytest suite are publicly archived under the MIT license at https://github.
+com/lluiseriksson/tuza-general-mad-249-35 and deposited alongside this manuscript in the
+AIRR.SCIENCE record. Each finite enumeration is designed for transparent completeness auditing:
+d
+• Atlas completeness (C02): For d ∈ {4, 5}, C02 independently enumerates all 2(2) labeled graphs,
+canonicalizes them over all d! permutations, and asserts exact equality with the 11 (d = 4)
+and 34 (d = 5) atlas sets; for d ∈ {6, 7}, the standard Read–Wilson graph atlas provides all
+156 and 1,044 non-isomorphic graphs.
+• Pair gluing completeness (C03–C04): For any adjacent pair (u, v) with links (H1 , H2 ) and
+codegree k, choosing one representative per Aut(Hi )-orbit of degree-k vertices and iterating
+∼
+over all graph isomorphisms ϕ : H1 [S1 ] −
+→ H2 [S2 ] covers every possible labeled union G[N [v]] ∪
+G[N [u]] up to isomorphism; Lemma 2.2 guarantees invariance under arbitrary unknown X–Y
+edges.
+• Orbit partition completeness for (5, 8) codegree-4 (C05): C05 explicitly iterates over all 215 =
+32,768 edge bitmasks on (S × Y ) ∪ Y2 , partitions them into exact Aut(G[S]) × S3 (Y ) orbits
+S
+(562 for K5 , 2,022 for K5 − e), asserts | orbits| = 32,768, and verifies either star-reducibility
+at w or an explicit 2-vertex witness for every orbit representative.
+• Multiset completeness at d = 8, 9 (C06): Because V5 ∪V6 is an independent set (Theorem 1.4(i)),
+any w ∈ V8 with n5 = 3 or w ∈ V9 with n56 = 4 leaves |R| = 5; iterating over all 34
+isomorphism classes of G[R] and all unordered multisets (combinations_with_replacement)
+of valid neighbor subsets NHw (u) ⊆ R covers every possible induced link Hw up to isomorphism.
+Honest Scope Boundaries. The general structural theorems (Theorem 2.1, Corollary 2.3,
+Lemma 2.4, Theorem 6.2, Corollary 1.2) and 584 cluster reduction certificates—covering 100% of
+d ≤ 7 non-star 1-vertex reductions (46), (5, 5)–(6, 6)–(6, 7)–(5, 7)–(7, 5, 7) (322), (5, 8) codegree-4
+(145), and d = 8 (n5 = 3) (71)—are checked directly inside Lean 4.36.0’s kernel with at most
+[propext] and zero native_decide. The remaining two large censuses—the 2,608 (7, 7) codegree11
+
+k ≥ 4 pairs and the 1,348 d = 9 heavy-cap cores—together with the star-reducible atlas prefilters
+are certified by explicit positive witnesses in data/ and independently verified by brute force in
+pure-stdlib zero-float Python (C01–C08, 12/12 pytest, runtime < 5 s). Porting those remaining
+3,956 witnesses into Lean’s kernel is a purely mechanical future engineering task.
+Open Problems. Proposition 6.3 pinpoints the exact three obstructions blocking immediate
+further advances on unrestricted general graphs:
+Open Problem 7.1 (Raising c7 from 4 to 5 =⇒ mad(G) < 591/83). Can the three surviving
+codegree-4 (7, 7) configurations K3,2,2 ▷◁C4 K3,2,2 , (K7 − K3 ) ▷◁K4 (K7 − K3 ), and (K7 − K3 ) ▷◁K4
+(K7 − P3 ) be eliminated via 3-vertex cluster reductions? Doing so immediately lifts c7 from 4 to 5
+and (with the exact same discharging rules!) raises Theorem 1.1 to mad(G) < 591
+83 ≈ 7.1205.
+Open Problem 7.2 (Eliminating d = 9 (nh5 , nl5 ) = (2, 2)). Both bottlenecks at d = 9 are
+(nh5 , nl5 , n6 , n7 ) = (3, 0, 0, 3) and (2, 2, 0, 2). Eliminating (2, 2, 0, 2) via 3-vertex core reductions breaks
+the five-way lock of Proposition 6.3 and is expected to push general-graph Tuza past mad(G) < 7.20.
+Open Problem 7.3 (Reaching mad(G) < 8 for General Graphs). Extending our codegree-k ≥ 4 link
+reduction framework to d = 8 links (eliminating 8-regular counterexamples, thereby also recovering
+∆(G) ≤ 8) would open the path toward mad(G) < 8 for unrestricted general graphs.
+
+A
+
+Explicit Reduction Witnesses for All Small Configurations
+
+Table 3 lists exact, human-checkable witnesses (P, F )—together with the exact non-edges defining
+each graph on {0, . . . , n − 1}—for the 1-vertex eliminations of W4 (d = 5) and K6 − 2e (d = 6), all
+8 canonical (5, 5), (5, 6), and (6, 6) pairs, and all 4 overlap configurations of the 3-vertex (7, 5, 7)
+triple {u1 , v, u2 }. Every single entry in Table 3 is also verified with zero axioms by by decide in
+TuzaGeneral/SmallCerts.lean.
+Table 3: Complete explicit cluster reduction witnesses (P, F ) certified with zero axioms in
+TuzaGeneral/SmallCerts.lean. Each graph on {0, . . . , n − 1} is specified by its non-edges in
+Kn (for (7, 5, 7) triples, core {0, 1, 2} has v = 0, u1 = 1, u2 = 2, S = {3, 4, 5}, A = {6, 7, 8},
+B = A[: ov] ∪ {9, . . . }).
+Case
+
+Cluster (n, k)
+
+Non-edges in
+Kn
+
+|P |/|F | Packing P
+
+Cut F
+
+d=5
+d=6
+
+W4 + v (6, —)
+(K6 − 2e) + v (7, —)
+
+13, 24
+25, 36
+
+4/8
+5/10
+
+014, 023, 125, 345
+014, 026, 035, 123, 156
+
+12, 14, 15, 23, 25, 34, 35, 45
+04, 12, 13, 14, 15, 16, 23, 26, 35, 56
+
+3/6
+2/4
+3/6
+4/8
+4/8
+5/10
+4/8
+5/10
+
+014, 026, 135
+013, 345
+014, 025, 135
+014, 023, 056, 125
+013, 025, 126, 145
+015, 034, 123, 146, 245
+016, 023, 125, 134
+012, 035, 046, 145, 234
+
+03, 04, 12, 14, 26, 35
+01, 34, 35, 45
+01, 04, 14, 23, 25, 35
+02, 03, 04, 14, 15, 23, 25, 56
+01, 03, 07, 13, 16, 25, 26, 45
+01, 07, 16, 23, 24, 25, 34, 35, 45, 46
+01, 03, 06, 15, 16, 23, 25, 34
+01, 06, 16, 23, 24, 25, 34, 35, 45, 46
+02, 13, 14, 15, 17, 29, 2b, 34,
+35, 3a, 45, 4a, 57, 59, 5a, 68
+01, 02, 17, 18, 29, 2a, 34,
+35, 36, 45, 46, 56, 5a, 78
+04, 13, 15, 18, 23, 25,
+29, 35, 46, 47, 56, 67
+04, 13, 15, 16, 23, 25,
+35, 37, 46, 47, 48, 78
+
+(5, 5) #0 (K5 − e)2 (7, k = 3)
+05, 16, 56
+(5, 5) #1 (K5 − e)2 (6, k = 4)
+23
+(5, 5) #2 K52 = K6 (6, k = 4)
+none (K6 )
+(5, 6) #0 K5 –(K6 − e) (7, k = 4) 16
+2
+(6, 6) #0 K2,2,2
+(8, k = 4)
+06, 17, 24, 35, 67
+(6, 6) #1 (K6 − e)2 (8, k = 4)
+06, 17, 67
+(6, 6) #2 (K6 − e)2 (7, k = 5)
+24
+(6, 6) #3 K62 = K7 (7, k = 5)
+none (K7 )
+(7, 5, 7)
+
+|A ∩ B| = 0 (12)
+
+sec. 4 (m = 44)
+
+8/16
+
+(7, 5, 7)
+
+|A ∩ B| = 1 (11)
+
+sec. 4 (m = 41)
+
+7/14
+
+(7, 5, 7)
+
+|A ∩ B| = 2 (10)
+
+sec. 4 (m = 37)
+
+6/12
+
+023, 045, 134, 157,
+168, 24a, 259, 35a
+024, 035, 134, 156,
+178, 236, 25a
+014, 023, 135, 167, 247, 256
+
+(7, 5, 7)
+
+|A ∩ B| = 3 (9)
+
+sec. 4 (m = 32)
+
+6/12
+
+015, 024, 137, 146, 235, 478
+
+Note: Core C = {0} for 1-vertex, C = {0, 1} for 2-vertex pairs, and C = {0, 1, 2} for (7, 5, 7) triples. Hexadecimal
+labels a = 10 and b = 11 denote vertices 10 and 11.
+
+12
+
+References
+[1] Marthe Bonamy, Łukasz Bożyk, Andrzej Grzesik, Meike Hatzel, Tomáš Masařík, Jana Novotná,
+and Karolina Okrasa. Tuza’s conjecture for threshold graphs. Discrete Mathematics & Theoretical
+Computer Science, 24(1), 2022.
+[2] Fábio Botler, Cristina G. Fernandes, and Juan Gutiérrez. On Tuza’s conjecture for triangulations
+and graphs with small treewidth. Discrete Mathematics, 344(4):112281, 2021.
+[3] Fábio Botler, Maycon Sambinelli, Rafael S. Coelho, and Orlando Lee. On Tuza’s conjecture in
+K4 -free graphs. Discrete Mathematics, 343(11):112054, 2020.
+[4] Lluis Eriksson. Tuza’s conjecture for K4 -free graphs with maximum average degree below
+67/7 via matching-subtracted star reducibility, 2026. AIRR.SCIENCE Record ARR-20260A6X7NTV5C944BBB, https://airr.science/papers/ARR-2026-0A6X7NTV5C944BBB/.
+[5] Anish Gupta. Tuza’s conjecture for graphs of maximum degree at most seven, 2026.
+[6] Paul R. Halmos and Herbert E. Vaughan. The marriage problem. American Journal of
+Mathematics, 72(1):214–215, 1950.
+[7] Penny E. Haxell. Packing and covering triangles in graphs. Discrete Mathematics, 195(1–3):251–
+254, 1999.
+[8] Jeff Kahn and Jinyoung Park. Tuza’s conjecture for random graphs. Random Structures &
+Algorithms, 61(2):235–249, 2022.
+[9] Amrit Kandasamy. Tuza’s conjecture for graphs of maximum degree at most 10, 2026.
+[10] Michael Krivelevich. On a conjecture of Tuza about packing and covering of triangles. Discrete
+Mathematics, 142(1–3):281–286, 1995.
+[11] Gregory J. Puleo. Tuza’s conjecture for graphs with maximum average degree less than 7.
+European Journal of Combinatorics, 49:134–152, 2015.
+[12] Zsolt Tuza. Conjecture. In Finite and Infinite Sets (Eger, 1981), volume 37 of Colloquia
+Mathematica Societatis János Bolyai, page 888. North-Holland, 1984.
+[13] Zsolt Tuza. A conjecture on triangles of graphs. Graphs and Combinatorics, 6(4):373–380, 1990.
+
+13
+
+

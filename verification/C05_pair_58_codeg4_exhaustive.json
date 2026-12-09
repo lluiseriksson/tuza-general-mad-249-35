@@ -1,0 +1,17 @@
+{
+  "classes": {
+    "K5": {
+      "2v_witnesses_verified": 43,
+      "orbits": 562,
+      "raw_completions": 32768,
+      "star_reducible_at_w": 519
+    },
+    "K5_minus_e": {
+      "2v_witnesses_verified": 102,
+      "orbits": 2022,
+      "raw_completions": 32768,
+      "star_reducible_at_w": 1920
+    }
+  },
+  "passed": true
+}

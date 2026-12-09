@@ -1,0 +1,7 @@
+name = "TuzaGeneral"
+version = "0.1.0"
+defaultTargets = ["TuzaGeneral"]
+
+[[lean_lib]]
+name = "TuzaGeneral"
+moreLeanArgs = ["-DwarningAsError=true"]

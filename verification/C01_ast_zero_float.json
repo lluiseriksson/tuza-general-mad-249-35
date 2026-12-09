@@ -1,0 +1,6 @@
+{
+  "file": "verify_zero_float.py",
+  "passed": true,
+  "pure_stdlib_zero_float": true,
+  "violations": []
+}

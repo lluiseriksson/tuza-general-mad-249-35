@@ -1,0 +1,14 @@
+{
+  "corrupted_witnesses_rejected": 3,
+  "counts": {
+    "1v_nonstar": 46,
+    "d8_n5_3": 71,
+    "d9_heavy_caps": 1348,
+    "pair_58_codeg4": 145,
+    "pairs_77_k456": 2608,
+    "pairs_le7": 318,
+    "total_cluster_witnesses": 4540,
+    "triple_757": 4
+  },
+  "passed": true
+}
